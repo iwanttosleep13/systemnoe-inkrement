@@ -1,17 +1,19 @@
 import java.io.*;
 import java.net.*;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class Server {
-    static AtomicInteger counter = new AtomicInteger();
+    static int counter = 0;
+    static synchronized int add() {
+        counter++;
+        return counter;
+    }
 
     public static void main(String[] args) throws IOException {
-        try (ServerSocket server = new ServerSocket(5000)) {
-            System.out.println("сервер запущен");
-            while (true) {
-                Socket socket = server.accept();
-                new Thread(() -> handle(socket)).start();
-            }
+        ServerSocket server = new ServerSocket(5000);
+        System.out.println("сервер запущен");
+        while (true) {
+            Socket socket = server.accept();
+            new Thread(() -> handle(socket)).start();
         }
     }
 
@@ -21,8 +23,7 @@ public class Server {
              PrintWriter out = new PrintWriter(socket.getOutputStream(), true)) {
             String command;
             while ((command = in.readLine()) != null) {
-                // общий счётчик для всех клиентов
-                if (command.equals("inc")) out.println(counter.incrementAndGet());
+                if (command.equals("inc")) out.println(add());
                 else out.println("неизвестная команда");
             }
         } catch (IOException e) {
